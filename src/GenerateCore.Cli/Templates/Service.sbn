@@ -1,0 +1,101 @@
+using CoreFrameWebAPI.Abstractions;
+using {{ service_name }}.Domain.{{ plural }};
+
+namespace {{ service_name }}.Application.{{ plural }};
+
+/// <summary>{{ entity_name }} 服务实现。返回码约定：成功 "100000"、失败 "10001"。</summary>
+public class {{ entity_name }}Service : I{{ entity_name }}Service
+{
+    private readonly IDbContext<{{ entity_name }}> _dal;
+
+    public {{ entity_name }}Service(IDbContext<{{ entity_name }}> dal)
+    {
+        _dal = dal;
+    }
+
+    public async Task<ResultModel> Get(BasicSearchModel searchModel)
+    {
+        var result = new ResultModel();
+        try
+        {
+            var pageIndex = searchModel?.PageIndex > 0 ? searchModel.PageIndex : 1;
+            var pageSize = searchModel?.PageSize > 0 ? searchModel.PageSize : 100;
+
+            var list = await _dal.QueryPage(x => {{ key_filter }}, pageIndex, pageSize);
+            result.Data = new ReturnPageModel<{{ entity_name }}>
+            {
+                List = list,
+                Count = list.Count,
+                PageIndex = pageIndex,
+                PageSize = pageSize
+            };
+        }
+        catch (Exception ex)
+        {
+            result.ResultCode = "10001";
+            result.ResultMsg = ex.Message;
+        }
+
+        return result;
+    }
+
+    public async Task<ResultModel> Post({{ entity_name }} entity)
+    {
+        var result = new ResultModel();
+        try
+        {
+            if (!await _dal.Insert(entity))
+            {
+                result.ResultCode = "10001";
+                result.ResultMsg = "插入失败";
+            }
+        }
+        catch (Exception ex)
+        {
+            result.ResultCode = "10001";
+            result.ResultMsg = ex.Message;
+        }
+
+        return result;
+    }
+
+    public async Task<ResultModel> Put({{ entity_name }} entity)
+    {
+        var result = new ResultModel();
+        try
+        {
+            if (!await _dal.Update(entity))
+            {
+                result.ResultCode = "10001";
+                result.ResultMsg = "更新失败";
+            }
+        }
+        catch (Exception ex)
+        {
+            result.ResultCode = "10001";
+            result.ResultMsg = ex.Message;
+        }
+
+        return result;
+    }
+
+    public async Task<ResultModel> Delete(List<{{ entity_name }}> list)
+    {
+        var result = new ResultModel();
+        try
+        {
+            if (!await _dal.Delete(list))
+            {
+                result.ResultCode = "10001";
+                result.ResultMsg = "删除失败";
+            }
+        }
+        catch (Exception ex)
+        {
+            result.ResultCode = "10001";
+            result.ResultMsg = ex.Message;
+        }
+
+        return result;
+    }
+}

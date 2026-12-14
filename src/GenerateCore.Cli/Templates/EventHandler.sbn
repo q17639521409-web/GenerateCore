@@ -1,0 +1,27 @@
+using CoreFrameWebAPI.Abstractions;
+using {{ service_name }}.Domain.{{ plural }};
+using Microsoft.Extensions.Logging;
+
+namespace {{ service_name }}.Application.{{ plural }};
+
+/// <summary>
+/// {{ event_name }} 处理器。放在 Application 即被 Autofac 自动注册，不要手工登记（会执行两次）。
+/// 若事件由工作单元提交链路派发，本处理器与业务同事务：此处写库失败会导致整笔业务回滚。
+/// </summary>
+public class {{ event_name }}Handler : IEventHandler<{{ event_name }}>
+{
+    private readonly ILogger<{{ event_name }}Handler> _logger;
+
+    public {{ event_name }}Handler(ILogger<{{ event_name }}Handler> logger)
+    {
+        _logger = logger;
+    }
+
+    public int Order => 0;
+
+    public Task HandleAsync({{ event_name }} @event, CancellationToken ct = default)
+    {
+        _logger.LogInformation("收到事件 {EventName}：{Payload}", nameof({{ event_name }}), @event.{{ payload_name }});
+        return Task.CompletedTask;
+    }
+}

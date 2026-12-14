@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "GenerateCore",
+  "classifications": [ "Web", "WebAPI", "Microservice" ],
+  "identity": "GenerateCore.ServiceTemplate",
+  "name": "GenerateCore 微服务 Web API",
+  "description": "基于 CoreFrameWebAPI 的微服务骨架：Domain/Application/WebApi 三层 + 领域事件 + PG + Swagger。",
+  "shortName": "gcore-api",
+  "sourceName": "DemoService",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "dbConnection": {
+      "type": "parameter",
+      "datatype": "string",
+      "replaces": "__DB_CONNECTION__",
+      "defaultValue": "PORT=5432;DATABASE=Demo;HOST=localhost;USER ID=postgres;PASSWORD=postgres",
+      "description": "PostgreSQL 连接串，写入 DBS[0].Connection"
+    },
+    "port": {
+      "type": "parameter",
+      "datatype": "int",
+      "replaces": "19101",
+      "defaultValue": "19101",
+      "description": "Kestrel 监听端口"
+    },
+    "authEnabled": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        { "choice": "false", "description": "Permission 策略全放行（仅本机开发使用）" },
+        { "choice": "true", "description": "启用 Authentication:Enabled 校验" }
+      ],
+      "defaultValue": "false",
+      "replaces": "__AUTH_ENABLED__",
+      "description": "Authentication:Enabled"
+    },
+    "tests": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "是否包含 tests 项目"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!tests)",
+          "exclude": [ "tests/**" ]
+        },
+        {
+          "condition": "(!tests)",
+          "exclude": [ "DemoService.sln" ],
+          "rename": { "DemoService.NoTests.sln": "DemoService.sln" }
+        },
+        {
+          "condition": "(tests)",
+          "exclude": [ "DemoService.NoTests.sln" ]
+        }
+      ]
+    }
+  ]
+}

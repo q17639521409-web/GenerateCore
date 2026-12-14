@@ -1,0 +1,33 @@
+using CoreFrameWebAPI.Abstractions;
+using {{ service_name }}.Application.{{ plural }};
+using {{ service_name }}.Domain.{{ plural }};
+using Microsoft.AspNetCore.Mvc;
+
+namespace {{ service_name }}.WebApi.Controllers;
+
+/// <summary>{{ entity_name }} 接口。动词约定：POST 查 / POST 增 / PUT 改 / DELETE 删。</summary>
+public class {{ entity_name }}Controller : BasicController
+{
+    private readonly I{{ entity_name }}Service _service;
+
+    public {{ entity_name }}Controller(I{{ entity_name }}Service service)
+    {
+        _service = service;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Get([FromBody] BasicSearchModel searchModel)
+        => Ok(await _service.Get(searchModel));
+
+    [HttpPost]
+    public async Task<IActionResult> Post([FromBody] {{ entity_name }} entity)
+        => Ok(await _service.Post(entity));
+
+    [HttpPut]
+    public async Task<IActionResult> Put([FromBody] {{ entity_name }} entity)
+        => Ok(await _service.Put(entity));
+
+    [HttpDelete]
+    public async Task<IActionResult> Delete([FromBody] List<{{ entity_name }}> list)
+        => Ok(await _service.Delete(list));
+}

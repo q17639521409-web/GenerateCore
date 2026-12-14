@@ -1,0 +1,8 @@
+using CoreFrameWebAPI.Abstractions;
+
+namespace {{ service_name }}.Domain.{{ plural }};
+
+/// <summary>
+/// {{ event_name }} 事件。跨服务时在 IntegrationEvents:Routes 配置目标服务，进程内则直接订阅。
+/// </summary>
+public sealed record {{ event_name }}(string {{ payload_name }}) : IEvent;

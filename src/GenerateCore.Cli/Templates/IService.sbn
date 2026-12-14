@@ -1,0 +1,16 @@
+using CoreFrameWebAPI.Abstractions;
+using {{ service_name }}.Domain.{{ plural }};
+
+namespace {{ service_name }}.Application.{{ plural }};
+
+/// <summary>{{ entity_name }} 服务契约。Service 必须有接口，否则 Autofac 注入不到。</summary>
+public interface I{{ entity_name }}Service
+{
+    Task<ResultModel> Get(BasicSearchModel searchModel);
+
+    Task<ResultModel> Post({{ entity_name }} entity);
+
+    Task<ResultModel> Put({{ entity_name }} entity);
+
+    Task<ResultModel> Delete(List<{{ entity_name }}> list);
+}

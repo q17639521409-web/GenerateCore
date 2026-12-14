@@ -1,0 +1,27 @@
+using CoreFrameWebAPI.Abstractions;
+using DemoService.Domain.Orders;
+using Microsoft.Extensions.Logging;
+
+namespace DemoService.Application.Orders;
+
+/// <summary>
+/// 订单创建领域事件处理器（进程内）。由 AutofacModuleRegister 自动注册，无需手工登记。
+/// 该处理器与业务处于同一事务：此处写库失败会导致整笔业务回滚。
+/// </summary>
+public class DemoOrderCreatedEventHandler : IEventHandler<DemoOrderCreatedEvent>
+{
+    private readonly ILogger<DemoOrderCreatedEventHandler> _logger;
+
+    public DemoOrderCreatedEventHandler(ILogger<DemoOrderCreatedEventHandler> logger)
+    {
+        _logger = logger;
+    }
+
+    public int Order => 0;
+
+    public Task HandleAsync(DemoOrderCreatedEvent @event, CancellationToken ct = default)
+    {
+        _logger.LogInformation("订单已创建：{OrderId} {OrderName}", @event.OrderId, @event.OrderName);
+        return Task.CompletedTask;
+    }
+}

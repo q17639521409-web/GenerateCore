@@ -1,0 +1,18 @@
+using System;
+using CoreFrameWebAPI.Abstractions;
+using SqlSugar;
+
+namespace {{ service_name }}.Domain.{{ plural }};
+
+/// <summary>
+/// {{ entity_name }} 实体。表：{{ table_name }}
+/// </summary>
+[SugarTable("{{ table_name }}")]
+public class {{ entity_name }}
+{
+{{~ for c in columns ~}}
+    [SugarColumn(ColumnName = "{{ c.column_name }}"{{ if c.is_key }}, IsPrimaryKey = true{{ end }}{{ if c.is_created }}, IsOnlyIgnoreUpdate = true{{ end }}{{ if c.is_modified }}, IsOnlyIgnoreInsert = true{{ end }})]
+    public {{ c.clr_type }} {{ c.property_name }} { get; set; }
+
+{{~ end ~}}
+}
