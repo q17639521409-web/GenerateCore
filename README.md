@@ -25,11 +25,29 @@ dotnet new install <本仓库路径>/templates/gcore-api
 dotnet run --project src/GenerateCore.Cli -- new OrderService \
   -d "PORT=5432;DATABASE=order_db;HOST=localhost;USER ID=order;PASSWORD=pwd"
 
+# SQLite 版本
+dotnet run --project src/GenerateCore.Cli -- new OrderService \
+  -d "DataSource=order.db" -t sqlite
+  
+dotnet run --project src/GenerateCore.Cli -- new TESTWEBAPI `
+  -o "C:\Achong\M\Project\Del\TESTWEBAPI" `
+  -d "DataSource=C:\Achong\M\Project\GitHub\Demo\demo\MyTool\DBOperator\user_log.db" `
+  -t sqlite
+
 # 方式二：直接用模板
 dotnet new gcore-api -n OrderService \
   -db "PORT=5432;DATABASE=order_db;HOST=localhost;USER ID=order;PASSWORD=pwd" \
   -p 19110
+
+# 模板的 SQLite 版本（--dbType 2）
+dotnet new gcore-api -n OrderService -db "DataSource=order.db" --dbType 2 -p 19110
 ```
+
+**输出目录**：不传 `-o` 时生成到当前工作目录下的 `<项目名>/`；传相对路径时相对当前工作目录解析，**传绝对路径直接用**（内部统一 `Path.GetFullPath`，端口登记表里存的也是绝对路径）。目标目录已存在且非空时会中止，不会覆盖。
+
+**绝对路径的连接串**：用 `gcore new` 时随便写，`C:\data\order.db` 也行——连接串由 CLI 通过 JsonNode 回写，反斜杠自动转义。**用 `dotnet new gcore-api` 直接生成时要注意**：模板的 `-db` 是纯文本替换，Windows 反斜杠会写进 JSON 变成非法转义，绝对路径请改成正斜杠 `DataSource=C:/data/order.db`（SQLite 与 SqlSugar 都接受），或者用 `gcore new`。
+
+**数据库类型**：`-t/--db-type` 取 `postgres`（默认）或 `sqlite`；模板侧对应 `--dbType`，取值是枚举数字 `4`（PostgreSQL）/ `2`（SQLite），写入 `DBS[0].DBType`。
 
 模板参数（注意大小写，`dotnet new` 不做 kebab 转换）：
 
@@ -38,6 +56,7 @@ dotnet new gcore-api -n OrderService \
 | `--dbConnection` | `-db` | 本地 PG 示例串 | 写入 `DBS[0].Connection` |
 | `--port` | `-p` | 19101 | Kestrel 监听端口，同时写入 `Urls` |
 | `--authEnabled` | `-au` | `false` | `Authentication:Enabled`，`true` 时启用权限校验 |
+| `--dbType` | — | `4` | 数据库类型枚举：`4` PostgreSQL / `2` SQLite（`dotnet new` 不接受 `-dt` 这类多字符短名） |
 | `--tests` | `-te` | `true` | `false` 时不含 tests 项目 |
 
 ## 服务内增量生成

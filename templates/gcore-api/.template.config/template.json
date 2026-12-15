@@ -18,7 +18,18 @@
       "datatype": "string",
       "replaces": "__DB_CONNECTION__",
       "defaultValue": "PORT=5432;DATABASE=Demo;HOST=localhost;USER ID=postgres;PASSWORD=postgres",
-      "description": "PostgreSQL 连接串，写入 DBS[0].Connection"
+      "description": "数据库连接串，写入 DBS[0].Connection（PG 用 PORT=...;DATABASE=...，SQLite 用 DataSource=app.db）"
+    },
+    "dbType": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        { "choice": "4", "description": "PostgreSQL（默认）" },
+        { "choice": "2", "description": "SQLite（连接串用 DataSource=app.db）" }
+      ],
+      "defaultValue": "4",
+      "replaces": "__DB_TYPE__",
+      "description": "数据库类型，写入 DBS[0].DBType（对应 DataBaseType 枚举）"
     },
     "port": {
       "type": "parameter",

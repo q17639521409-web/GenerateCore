@@ -37,9 +37,17 @@ public sealed class DbFirstCommand : Command<DbFirstSettings>
         try
         {
             var layout = ServiceLayout.Discover(settings.ProjectDir);
-            var connection = string.IsNullOrWhiteSpace(settings.Db)
-                ? ReadConnectionString(layout)
-                : settings.Db;
+            var (connection, dbTypeCode) = ReadAppSettings(layout);
+            if (!string.IsNullOrWhiteSpace(settings.Db))
+            {
+                connection = settings.Db;
+            }
+
+            if (dbTypeCode == 2)
+            {
+                AnsiConsole.MarkupLine("[yellow]db-first 目前只支持 PostgreSQL 逆向；SQLite 请用 gcore add entity 手工建模。[/]");
+                return 1;
+            }
 
             if (string.IsNullOrWhiteSpace(connection))
             {
@@ -47,7 +55,7 @@ public sealed class DbFirstCommand : Command<DbFirstSettings>
                 return 1;
             }
 
-            if (!ConnectionStringValidator.TryValidate(connection, out var error))
+            if (!ConnectionStringValidator.TryValidate(connection, "postgres", out var error))
             {
                 AnsiConsole.MarkupLine($"[red]{error}[/]");
                 return 1;
@@ -182,17 +190,22 @@ public sealed class DbFirstCommand : Command<DbFirstSettings>
         return string.IsNullOrEmpty(result) ? "Column" : result;
     }
 
-    private static string ReadConnectionString(ServiceLayout layout)
+    private static (string Connection, int DbTypeCode) ReadAppSettings(ServiceLayout layout)
     {
         var path = Path.Combine(layout.WebApiDir, "appsettings.json");
         if (!File.Exists(path))
         {
-            return null;
+            return (null, 4);
         }
 
         var root = JsonNode.Parse(File.ReadAllText(path));
-        return root?["DBS"] is JsonArray dbs && dbs.Count > 0
-            ? dbs[0]?["Connection"]?.GetValue<string>()
-            : null;
+        if (root?["DBS"] is not JsonArray dbs || dbs.Count == 0)
+        {
+            return (null, 4);
+        }
+
+        var connection = dbs[0]?["Connection"]?.GetValue<string>();
+        var dbTypeCode = dbs[0]?["DBType"]?.GetValue<int>() ?? 4;
+        return (connection, dbTypeCode);
     }
 }

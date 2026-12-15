@@ -10,8 +10,11 @@ dotnet run --project src/DemoService.WebApi
 ```
 
 - 服务端口：`19101`（`appsettings.json` 的 `Urls`）
-- Swagger：`http://localhost:19101/DemoService/index.html`
-- 数据库：PostgreSQL，连接串见 `DBS[0].Connection`；表 `plat.demo_order` 需先建好（或用 SqlSugar CodeFirst/DbFirst）
+- Swagger：`http://localhost:19101/index.html`（`UseFrameSwagger` 内部 `RoutePrefix = ""`，UI 挂在站点根路径）
+- OpenAPI：`http://localhost:19101/swagger/v1/swagger.json`
+- 只有 `ASPNETCORE_ENVIRONMENT=Development` 时 Swagger 才启用（`launchSettings.json` 已设为 Development；容器里默认是 Production，Swagger 不开启）
+- 数据库：`DBS[0]` 的 `DBType` + `Connection`。PG 用 `DBType=4`（连接串 `PORT=...;DATABASE=...`），SQLite 用 `DBType=2`（连接串 `DataSource=app.db`，相对路径按进程工作目录解析）。表 `plat.demo_order` 需先建好（或用 SqlSugar CodeFirst/DbFirst）
+- ⚠️ 用 `dotnet new` 直接生成时，`-db` 是纯文本替换：**Windows 绝对路径要写正斜杠** `DataSource=C:/data/app.db`（写成 `C:\data\app.db` 会让 appsettings.json 里的反斜杠变成非法转义）。用 `gcore new` 生成则无需在意。
 
 ## 分层与依赖方向
 

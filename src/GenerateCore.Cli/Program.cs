@@ -9,7 +9,8 @@ app.Configure(config =>
 
     config.AddCommand<NewCommand>("new")
           .WithDescription("生成一个新的微服务项目（项目名 + 数据库地址 → 可运行骨架）")
-          .WithExample("new", "OrderService", "-db", "PORT=5432;DATABASE=order_db;HOST=localhost;USER ID=order;PASSWORD=pwd");
+          .WithExample("new", "OrderService", "-db", "PORT=5432;DATABASE=order_db;HOST=localhost;USER ID=order;PASSWORD=pwd")
+          .WithExample("new", "OrderService", "-db", "DataSource=order.db", "-t", "sqlite");
 
     config.AddBranch("add", add =>
     {

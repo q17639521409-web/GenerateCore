@@ -14,6 +14,9 @@ public sealed class NewSettings : CommandSettings
     [CommandOption("-d|--db <CONNECTION>")]
     public string Db { get; set; }
 
+    [CommandOption("-t|--db-type <TYPE>")]
+    public string DbType { get; set; }
+
     [CommandOption("-p|--port <PORT>")]
     public int? Port { get; set; }
 
@@ -46,10 +49,16 @@ public sealed class NewCommand : Command<NewSettings>
         var db = settings.Db;
         if (string.IsNullOrWhiteSpace(db))
         {
-            db = AnsiConsole.Ask<string>("PostgreSQL 连接串：").Trim();
+            db = AnsiConsole.Ask<string>("数据库连接串（PG：PORT=...;DATABASE=...；SQLite：DataSource=app.db）：").Trim();
         }
 
-        if (!ConnectionStringValidator.TryValidate(db, out var error))
+        if (!ConnectionStringValidator.TryNormalizeDbType(settings.DbType, out var dbTypeCode, out var dbTypeError))
+        {
+            AnsiConsole.MarkupLine($"[red]{dbTypeError}[/]");
+            return 1;
+        }
+
+        if (!ConnectionStringValidator.TryValidate(db, settings.DbType, out var error))
         {
             AnsiConsole.MarkupLine($"[red]{error}[/]");
             return 1;
@@ -74,13 +83,13 @@ public sealed class NewCommand : Command<NewSettings>
             return 1;
         }
 
-        if (!TryRunDotnetNew(name, db, port, output, settings.NoTests, out var runError))
+        if (!TryRunDotnetNew(name, dbTypeCode, port, output, settings.NoTests, out var runError))
         {
             AnsiConsole.MarkupLine($"[red]模板生成失败：{runError}[/]");
             return 2;
         }
 
-        ReplaceSecret(Path.Combine(output, "src", $"{name}.WebApi", "appsettings.json"));
+        RewriteAppSettings(Path.Combine(output, "src", $"{name}.WebApi", "appsettings.json"), db, dbTypeCode);
 
         try
         {
@@ -93,13 +102,13 @@ public sealed class NewCommand : Command<NewSettings>
 
         AnsiConsole.WriteLine();
         AnsiConsole.MarkupLine($"[green]已生成 {name}[/]：{output}");
-        AnsiConsole.MarkupLine($"端口 {port}，JWT Secret 已随机生成");
+        AnsiConsole.MarkupLine($"端口 {port}，数据库类型 {(dbTypeCode == 2 ? "SQLite" : "PostgreSQL")}，JWT Secret 已随机生成");
         AnsiConsole.WriteLine();
         AnsiConsole.MarkupLine("下一步：");
         AnsiConsole.MarkupLine($"  cd {output}");
         AnsiConsole.MarkupLine("  dotnet restore");
         AnsiConsole.MarkupLine($"  dotnet run --project src/{name}.WebApi");
-        AnsiConsole.MarkupLine($"  Swagger: http://localhost:{port}/{name}/index.html");
+        AnsiConsole.MarkupLine($"  Swagger: http://localhost:{port}/index.html");
         return 0;
     }
 
@@ -113,7 +122,7 @@ public sealed class NewCommand : Command<NewSettings>
         return name.All(char.IsLetterOrDigit);
     }
 
-    private static bool TryRunDotnetNew(string name, string db, int port, string output, bool noTests, out string error)
+    private static bool TryRunDotnetNew(string name, int dbTypeCode, int port, string output, bool noTests, out string error)
     {
         error = null;
 
@@ -124,12 +133,16 @@ public sealed class NewCommand : Command<NewSettings>
             UseShellExecute = false
         };
 
+        // 连接串不经过模板做文本替换：模板的 replaces 是纯文本替换，Windows 绝对路径里的
+        // 反斜杠会写进 JSON 变成非法转义（C:\data → \d）。这里先塞回占位符（等价于不替换），
+        // 生成完成后再用 JsonNode 写回，转义由序列化器负责。
         foreach (var argument in new[]
                  {
                      "new", "gcore-api",
                      "-n", name,
                      "-o", output,
-                     "-db", db,
+                     "-db", "__DB_CONNECTION__",
+                     "--dbType", dbTypeCode.ToString(),
                      "-p", port.ToString()
                  })
         {
@@ -170,19 +183,36 @@ public sealed class NewCommand : Command<NewSettings>
         }
     }
 
-    /// <summary>把模板里的占位密钥替换为随机值，避免所有服务共用弱密钥。</summary>
-    private static void ReplaceSecret(string appSettingsPath)
+    /// <summary>
+    /// 回写 appsettings.json：连接串、数据库类型、随机 JWT 密钥。
+    /// 全部走 JsonNode，避免任何字符（反斜杠、引号、分号）破坏 JSON 结构。
+    /// </summary>
+    private static void RewriteAppSettings(string appSettingsPath, string db, int dbTypeCode)
     {
         if (!File.Exists(appSettingsPath))
         {
             return;
         }
 
-        var root = JsonNode.Parse(File.ReadAllText(appSettingsPath));
-        if (root?["Audience"] is JsonObject audience)
+        try
         {
-            audience["Secret"] = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N")[..8];
+            var root = JsonNode.Parse(File.ReadAllText(appSettingsPath));
+            if (root?["Audience"] is JsonObject audience)
+            {
+                audience["Secret"] = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N")[..8];
+            }
+
+            if (root?["DBS"] is JsonArray dbs && dbs.Count > 0 && dbs[0] is JsonObject main)
+            {
+                main["Connection"] = db;
+                main["DBType"] = dbTypeCode;
+            }
+
             File.WriteAllText(appSettingsPath, root.ToJsonString(JsonOptions));
+        }
+        catch (Exception ex)
+        {
+            AnsiConsole.MarkupLine($"[yellow]回写 appsettings.json 失败（请手工填写 DBS[0].Connection 与 DBType）：{ex.Message}[/]");
         }
     }
 
