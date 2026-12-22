@@ -24,7 +24,7 @@ builder.Services.AddFrameHttpClients(builder.Configuration);     // 跨服务命
 // ③ 业务程序集必须显式传给 Autofac：处理器、服务都靠这里的扫描完成注册
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(container =>
-    container.RegisterModule(new AutofacModuleRegister(typeof(DemoOrderAppService).Assembly)));
+    container.RegisterModule(new AutofacModuleRegister(typeof(OrderDemoAppService).Assembly)));
 
 var app = builder.Build();
 

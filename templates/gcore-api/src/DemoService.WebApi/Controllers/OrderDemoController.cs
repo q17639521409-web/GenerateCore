@@ -8,11 +8,11 @@ namespace DemoService.WebApi.Controllers;
 /// <summary>
 /// 订单接口。动词约定：POST 查 / POST 增 / PUT 改 / DELETE 删。
 /// </summary>
-public class DemoOrderController : BasicController
+public class OrderDemoController : BasicController
 {
-    private readonly IDemoOrderAppService _service;
+    private readonly IOrderDemoAppService _service;
 
-    public DemoOrderController(IDemoOrderAppService service)
+    public OrderDemoController(IOrderDemoAppService service)
     {
         _service = service;
     }
@@ -22,14 +22,14 @@ public class DemoOrderController : BasicController
         => Ok(await _service.Get(searchModel));
 
     [HttpPost]
-    public async Task<IActionResult> Post([FromBody] DemoOrder entity)
+    public async Task<IActionResult> Post([FromBody] OrderDemo entity)
         => Ok(await _service.Post(entity));
 
     [HttpPut]
-    public async Task<IActionResult> Put([FromBody] DemoOrder entity)
+    public async Task<IActionResult> Put([FromBody] OrderDemo entity)
         => Ok(await _service.Put(entity));
 
     [HttpDelete]
-    public async Task<IActionResult> Delete([FromBody] List<DemoOrder> list)
+    public async Task<IActionResult> Delete([FromBody] List<OrderDemo> list)
         => Ok(await _service.Delete(list));
 }

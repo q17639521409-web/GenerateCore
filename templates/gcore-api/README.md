@@ -29,7 +29,7 @@ WebApi → CoreFrameWebAPI.AspNetCore → Core → Abstractions
 
 ```csharp
 _uow.BeginTran();
-order = DemoOrder.Create("单号");   // 内部 AddDomainEvent
+order = OrderDemo.Create("单号");   // 内部 AddDomainEvent
 await _dal.Insert(order);
 _uow.Stage(order);                  // 登记待派发
 await _uow.CommitTranAsync();       // 先派发事件，全部成功才提交；任一处理器异常整体回滚

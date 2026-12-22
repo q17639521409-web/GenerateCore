@@ -6,26 +6,26 @@ namespace DemoService.Application.Orders;
 /// <summary>
 /// 订单应用服务。Service 必须有接口，Autofac 按 AsImplementedInterfaces 注册。
 /// </summary>
-public interface IDemoOrderAppService
+public interface IOrderDemoAppService
 {
     Task<ResultModel> Get(BasicSearchModel searchModel);
 
-    Task<ResultModel> Post(DemoOrder entity);
+    Task<ResultModel> Post(OrderDemo entity);
 
-    Task<ResultModel> Put(DemoOrder entity);
+    Task<ResultModel> Put(OrderDemo entity);
 
-    Task<ResultModel> Delete(List<DemoOrder> list);
+    Task<ResultModel> Delete(List<OrderDemo> list);
 }
 
 /// <summary>
 /// 订单应用服务实现。返回码约定：成功 "100000"、失败 "10001"。
 /// </summary>
-public class DemoOrderAppService : IDemoOrderAppService
+public class OrderDemoAppService : IOrderDemoAppService
 {
-    private readonly IDbContext<DemoOrder> _dal;
+    private readonly IDbContext<OrderDemo> _dal;
     private readonly IUnitOfWork _unitOfWork;
 
-    public DemoOrderAppService(IDbContext<DemoOrder> dal, IUnitOfWork unitOfWork)
+    public OrderDemoAppService(IDbContext<OrderDemo> dal, IUnitOfWork unitOfWork)
     {
         _dal = dal;
         _unitOfWork = unitOfWork;
@@ -40,7 +40,7 @@ public class DemoOrderAppService : IDemoOrderAppService
             var pageSize = searchModel?.PageSize > 0 ? searchModel.PageSize : 100;
 
             var list = await _dal.QueryPage(x => x.Id != null, pageIndex, pageSize);
-            result.Data = new ReturnPageModel<DemoOrder>
+            result.Data = new ReturnPageModel<OrderDemo>
             {
                 List = list,
                 Count = list.Count,
@@ -61,10 +61,10 @@ public class DemoOrderAppService : IDemoOrderAppService
     /// 新增：事务内落库 → 登记聚合根事件 → 提交时派发事件。
     /// 事件处理器与业务共用同一 SqlSugarClient，任一处理器失败即整体回滚。
     /// </summary>
-    public async Task<ResultModel> Post(DemoOrder entity)
+    public async Task<ResultModel> Post(OrderDemo entity)
     {
         var result = new ResultModel();
-        var order = DemoOrder.Create(entity?.OrderName);
+        var order = OrderDemo.Create(entity?.OrderName);
 
         _unitOfWork.BeginTran();
         try
@@ -89,7 +89,7 @@ public class DemoOrderAppService : IDemoOrderAppService
         return result;
     }
 
-    public async Task<ResultModel> Put(DemoOrder entity)
+    public async Task<ResultModel> Put(OrderDemo entity)
     {
         var result = new ResultModel();
         try
@@ -110,7 +110,7 @@ public class DemoOrderAppService : IDemoOrderAppService
         return result;
     }
 
-    public async Task<ResultModel> Delete(List<DemoOrder> list)
+    public async Task<ResultModel> Delete(List<OrderDemo> list)
     {
         var result = new ResultModel();
         try

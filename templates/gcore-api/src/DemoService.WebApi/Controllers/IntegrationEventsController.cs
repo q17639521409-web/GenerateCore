@@ -48,7 +48,7 @@ public class IntegrationEventsController : ControllerBase
         {
             switch (envelope.EventType)
             {
-                case nameof(DemoOrderSyncIntegrationEvent):
+                case nameof(OrderDemoSyncIntegrationEvent):
                     // 示例：在这里执行本地处理。处理成功后写幂等标记，失败则让异常落到 catch
                     LogHelper.WriteLog("IntegrationEvents", envelope.EventType, $"收到来自 {envelope.Source} 的订单同步事件");
                     _cache.Set(cacheKey, true, DedupWindow);

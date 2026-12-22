@@ -30,7 +30,7 @@ dotnet run --project src/GenerateCore.Cli -- new OrderService \
   -d "DataSource=order.db" -t sqlite
   
 dotnet run --project src/GenerateCore.Cli -- new TESTWEBAPI `
-  -o "C:\Achong\M\Project\Del\TESTWEBAPI" `
+  -o "C:\Achong\M\Project\Del\test" `
   -d "DataSource=C:\Achong\M\Project\GitHub\Demo\demo\MyTool\DBOperator\user_log.db" `
   -t sqlite
 
